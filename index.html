@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Tài Chính - Thien3663</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top, #1b2b4a, #0b1220);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* --- LAYOUT CHÍNH --- */
+    .main-container {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 20px;
+      gap: 40px; /* Khoảng cách giữa Card Profile và Khu vực chức năng */
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* --- CỘT TRÁI: PROFILE CARD --- */
+    .profile-section {
+        flex: 0 0 360px; /* Cố định chiều rộng */
+        position: relative;
+    }
+
+    .card-header {
+      width: 100%;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      text-shadow: 0 4px 8px rgba(0,0,0,0.6);
+    }
+
+    .card {
+      width: 360px;
+      background: linear-gradient(180deg, #1e3358, #121c30);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+      position: relative;
+      min-height: 600px; /* Dài ra để chứa nhiều progress bar */
+    }
+    
+    .cover {
+      height: 160px;
+      /* Đổi thành ảnh giống avatar */
+      background: url("myself.jpg") center/cover no-repeat;
+      /* Blur ảnh và tối đi một chút */
+      filter: blur(4px) brightness(0.8);
+      /* Phóng to nhẹ để che viền mờ do blur */
+      transform: scale(1.1);
+      /* Mask để làm mờ dần phần đáy ảnh về phía avatar */
+      -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 6px solid #121c30;
+      background: url("myself.jpg") center/cover no-repeat;
+      position: absolute;
+      top: 105px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10; /* Đảm bảo avatar nổi lên trên lớp cover đã blur */
+    }
+
+    .content {
+      padding: 70px 24px 28px;
+      text-align: center;
+    }
+    .name {
+      font-size: 24px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1da1f2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .username {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #9bb0d3;
+    }
+    .quote {
+      margin: 18px 0 22px;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d6def0;
+    }
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .socials a {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #1e2c48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #fff;
+      font-size: 18px;
+      transition: .25s;
+    }
+    .socials a:hover { background: #2f4570; }
+
+    /* PROGRESS BARS (Dynamic) */
+    .skills {
+      margin-top: 24px;
+      text-align: left;
+      width: 100%;
+      max-height: 400px;
+      overflow-y: auto; /* Cho phép cuộn nếu quá nhiều */
+      padding-right: 5px;
+    }
+    /* Custom Scrollbar */
+    .skills::-webkit-scrollbar { width: 4px; }
+    .skills::-webkit-scrollbar-thumb { background: #3fa9f5; border-radius: 4px; }
+    .skills::-webkit-scrollbar-track { background: #121c30; }
+
+    .skill-box {
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .skill-box:hover {
+        transform: scale(1.02);
+    }
+    .skill-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: #d6def0;
+      font-weight: bold;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #3fa9f5, #b37dff);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* --- CỘT PHẢI: DASHBOARD --- */
+    .dashboard-section {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        align-content: start;
+    }
+
+    .func-card {
+        background: rgba(30, 51, 88, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .func-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #3fa9f5;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 10px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .balance-display {
+        font-size: 36px;
+        font-weight: 800;
+        color: #b2bec3; /* Đổi sang màu xám tro */
+        text-align: center;
+        padding: 20px 0;
+        text-shadow: 0 0 10px rgba(178, 190, 195, 0.3);
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    label {
+        font-size: 12px;
+        color: #9bb0d3;
+        font-weight: bold;
+    }
+
+    input, textarea {
+        background: #0b1220;
+        border: 1px solid #2f4570;
+        color: #fff;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        width: 100%;
+    }
+    input:focus, textarea:focus {
+        border-color: #3fa9f5;
+        box-shadow: 0 0 5px rgba(63, 169, 245, 0.3);
+    }
+
+    button {
+        background: linear-gradient(90deg, #3fa9f5, #2f4570);
+        border: none;
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+        text-transform: uppercase;
+        margin-top: 10px;
+    }
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(63, 169, 245, 0.4);
+    }
+    button:active {
+        transform: translateY(0);
+    }
+
+    /* Card Ghi chú đặc biệt */
+    .special-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0,0,0,0.2);
+        padding: 10px;
+        border-radius: 8px;
+    }
+    .special-remain {
+        font-size: 20px;
+        font-weight: bold;
+        color: #b37dff;
+    }
+    .special-log {
+        max-height: 150px;
+        overflow-y: auto;
+        margin-top: 10px;
+        background: #0b1220;
+        border-radius: 8px;
+        padding: 10px;
+    }
+    .log-item {
+        font-size: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        padding: 8px 5px;
+        display: flex;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .log-item:hover {
+        background: rgba(255,255,255,0.05);
+        border-radius: 4px;
+    }
+
+    /* MODAL POPUP */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.8);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal {
+        background: #1e3358;
+        padding: 25px;
+        border-radius: 16px;
+        width: 350px;
+        border: 1px solid #3fa9f5;
+        text-align: center;
+        position: relative;
+    }
+    .modal h3 { margin: 0 0 15px 0; color: #fff; }
+    .modal p { color: #d6def0; margin-bottom: 20px; font-size: 18px; font-weight: bold; }
+    
+    .modal-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+    
+    .btn-undo {
+        background: #f1c40f;
+        color: #000;
+        width: 45%;
+        font-size: 12px;
+    }
+    .btn-delete {
+        background: #ff4757;
+        width: 45%;
+        font-size: 12px;
+    }
+    .btn-close {
+        background: transparent;
+        border: 1px solid #9bb0d3;
+        color: #9bb0d3;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TIÊU ĐỀ NẰM RIÊNG MỘT HÀNG TRÊN CÙNG -->
+  <div class="card-header" style="margin-top: 20px;">THÔNG TIN CHI TIÊU</div>
+
+  <div class="main-container">
+    
+    <!-- CỘT TRÁI: PROFILE & DISPLAY -->
+    <div class="profile-section">
+        <div class="card">
+            <div class="cover"></div>
+            <div class="avatar"></div>
+            <div class="content">
+                <div class="name">Minh Thiên<span class="check">✓</span></div>
+                <div class="username">@thienne_official</div>
+                <div class="quote">“Chuppy - Ăn Hại - Delay”</div>
+                
+                <div class="socials">
+                    <a href="https://www.facebook.com/share/17WStrDhAw/">f</a>
+                    <a href="https://www.instagram.com/thien_3663?igsh=MWkyNG8ycHdmd2V2aQ==">INS</a>
+                    <a href="https://www.youtube.com/@Thien-sg2lo">Y</a>
+                </div>
+
+                <!-- Khu vực Progress Bar động -->
+                <div id="skills-container" class="skills">
+                    <!-- Javascript sẽ render vào đây -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: DASHBOARD CHỨC NĂNG -->
+    <div class="dashboard-section">
+
+        <!-- CARD 1: TỔNG SỐ TIỀN CÒN LẠI -->
+        <div class="func-card">
+            <div class="func-title">Tài Khoản Hiện Có</div>
+            <div id="total-balance" class="balance-display">0 VNĐ</div>
+        </div>
+
+        <!-- CARD 2: NHẬP SỐ TIỀN ĐƯỢC NHẬN -->
+        <div class="func-card">
+            <div class="func-title">Vào bank</div>
+            <div class="input-group">
+                <label>Thêm tiền vào bank</label>
+                <input type="number" id="income-amount" >
+            </div>
+            <button onclick="addIncome()">TING TING</button>
+        </div>
+
+        <!-- CARD 3: CHI TIÊU (PROGRESS BAR) -->
+        <div class="func-card">
+            <div class="func-title">Đã tiêu cái gì</div>
+            <div class="input-group">
+                <label>Mục đã tiêu</label>
+                <input type="text" id="expense-name" >
+            </div>
+            <div class="input-group">
+                <label>Bao Nhiêu</label>
+                <input type="number" id="expense-amount">
+            </div>
+            <button onclick="addExpense()">HƠI ĐAU VÍ</button>
+        </div>
+
+        <!-- CARD 4: GHI CHÚ & KẾ HOẠCH ĐẶC BIỆT -->
+        <div class="func-card" style="grid-column: 1 / -1;">
+            <div class="func-title">Kế Hoạch </div>
+            
+            <div class="input-group" style="margin-bottom: 15px;">
+                <label>ĐỊNH CHI CÁI GÌ?</label>
+                <input type="number" id="special-budget-input"  onchange="updateSpecialBudget()">
+            </div>
+
+            <div class="special-card-header">
+                <span>Còn lại:</span>
+                <span id="special-remain" class="special-remain">0</span>
+            </div>
+
+            <div style="margin-top: 15px; border-top: 1px dashed #2f4570; padding-top: 15px;">
+                <label>TIÊU TIỀN VÀO CÁI GÌ?</label>
+                <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 5px;">
+                    <!-- Thêm input lý do chi tiêu -->
+                    <input type="text" id="special-spend-reason" >
+                    <div style="display: flex; gap: 5px;">
+                        <input type="number" id="special-spend-amount" >
+                        <button style="margin: 0; width: 80px;" onclick="spendSpecial()">Trừ</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-top: 15px;">
+                <label>Ghi chú kế hoạch:</label>
+                <textarea id="special-notes" rows="4" oninput="saveData()"></textarea>
+            </div>
+
+            <div id="special-log" class="special-log">
+                <!-- Log chi tiêu đặc biệt -->
+            </div>
+        </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="modal-overlay">
+      <div class="modal">
+          <h3 id="modal-title">Tên Mục</h3>
+          <p id="modal-amount">Đã tiêu: 0 VNĐ</p>
+          <div class="modal-actions">
+              <button class="btn-undo">⟲ Hoàn tác</button>
+              <button class="btn-delete">🗑 Xóa</button>
+          </div>
+          <button class="btn-close" onclick="closeModal()">Đóng</button>
+      </div>
+  </div>
+
+  <script>
+    // --- KHỞI TẠO DỮ LIỆU ---
+    const STORAGE_KEY = 'thien3663_finance_v3_fixed'; 
+    
+    let appData = {
+        balance: 0,
+        expenses: {}, // { "Ăn": { total: 50k, history: [20k, 30k] } }
+        specialCard: {
+            budget: 0,
+            current: 0,
+            notes: "",
+            // CẤU TRÚC MỚI CHO CARD ĐẶC BIỆT: Gom nhóm giống card chi tiêu
+            items: {} // { "Trà sữa": { total: 60k, history: [30k, 30k] } }
+        }
+    };
+
+    // --- CÁC HÀM HỖ TRỢ ---
+    function formatMoney(num) {
+        return num.toLocaleString('vi-VN') + ' VNĐ';
+    }
+
+    function saveData() {
+        appData.specialCard.notes = document.getElementById('special-notes').value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function loadData() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            const parsed = JSON.parse(stored);
+            if (!parsed.specialCard.items) {
+                parsed.specialCard.items = {};
+            }
+            appData = parsed;
+        }
+        renderAll();
+    }
+
+    // --- RENDER GIAO DIỆN ---
+    function renderAll() {
+        // 1. Render Balance
+        document.getElementById('total-balance').textContent = formatMoney(appData.balance);
+
+        // 2. Render Expenses (Main Card - Left)
+        const container = document.getElementById('skills-container');
+        container.innerHTML = '';
+        
+        let maxExpense = 0;
+        for (let key in appData.expenses) {
+            if (appData.expenses[key].total > maxExpense) maxExpense = appData.expenses[key].total;
+        }
+
+        for (let key in appData.expenses) {
+            const item = appData.expenses[key];
+            if (!item) continue;
+
+            const percent = maxExpense > 0 ? (item.total / maxExpense) * 100 : 0;
+            
+            const box = document.createElement('div');
+            box.className = 'skill-box';
+            box.onclick = () => openMainModal(key); // Click mở modal main
+            
+            box.innerHTML = `
+                <div class="skill-info">
+                    <span>${key}</span>
+                    <span>${formatMoney(item.total)}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" style="width: ${percent === 0 ? 100 : percent}%; background: ${getRandomColor()}"></div>
+                </div>
+            `;
+            container.appendChild(box);
+        }
+
+        // 3. Render Special Card
+        document.getElementById('special-budget-input').value = appData.specialCard.budget || '';
+        document.getElementById('special-remain').textContent = formatMoney(appData.specialCard.current);
+        document.getElementById('special-notes').value = appData.specialCard.notes;
+        
+        const logContainer = document.getElementById('special-log');
+        logContainer.innerHTML = '';
+        
+        // Render các item đã gộp nhóm trong Special Card
+        for (let key in appData.specialCard.items) {
+            const item = appData.specialCard.items[key];
+            
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `<span>${key}</span> <span style="color:#ff4757">-${formatMoney(item.total)}</span>`;
+            
+            // Click mở modal special
+            div.onclick = () => openSpecialItemModal(key);
+            
+            // Dùng prepend để cái mới lên đầu.
+            logContainer.prepend(div);
+        }
+    }
+
+    function getRandomColor() {
+        const colors = ['#3fa9f5', '#b37dff', '#3fd98a', '#ff4757', '#e67e22', '#1abc9c'];
+        return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    // --- LOGIC CHỨC NĂNG CHÍNH (CARD CHI TIÊU TRÁI) ---
+    function addIncome() {
+        const input = document.getElementById('income-amount');
+        const amount = parseInt(input.value);
+        if (isNaN(amount) || amount <= 0) return alert("Nhập số tiền hợp lệ!");
+        
+        appData.balance += amount;
+        input.value = '';
+        saveData();
+        renderAll();
+    }
+
+    function addExpense() {
+        const nameInput = document.getElementById('expense-name');
+        const amountInput = document.getElementById('expense-amount');
+        
+        const name = nameInput.value.trim();
+        const amount = parseInt(amountInput.value);
+
+        if (!name || isNaN(amount) || amount <= 0) return alert("Nhập đầy đủ thông tin!");
+        if (amount > appData.balance) return alert("Không đủ tiền trong tài khoản!");
+
+        appData.balance -= amount;
+
+        if (!appData.expenses[name]) {
+            appData.expenses[name] = { total: 0, history: [] };
+        }
+        
+        appData.expenses[name].total += amount;
+        appData.expenses[name].history.push(amount);
+
+        nameInput.value = '';
+        amountInput.value = '';
+        saveData();
+        renderAll();
+    }
+
+    // --- LOGIC MODAL ---
+    let currentModalType = ''; // 'MAIN' hoặc 'SPECIAL'
+    let currentKey = null;
+
+    // 1. Modal cho Card Chính (Main Expenses)
+    function openMainModal(key) {
+        currentModalType = 'MAIN';
+        currentKey = key;
+        const item = appData.expenses[key];
+        
+        document.getElementById('modal-title').textContent = key;
+        document.getElementById('modal-amount').textContent = "Tổng tiêu: " + formatMoney(item.total);
+        
+        const btnUndo = document.querySelector('.btn-undo');
+        const btnDelete = document.querySelector('.btn-delete');
+        
+        // Góc trái: Hoàn tác
+        btnUndo.textContent = "⟲ Hoàn tác (Mới nhất)";
+        btnUndo.onclick = handleUndo; 
+        
+        // Góc phải: Xóa
+        btnDelete.textContent = "🗑 Xóa Mục";
+        btnDelete.onclick = handleDelete; 
+
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    // 2. Modal cho Card Đặc Biệt (Special Items)
+    function openSpecialItemModal(key) {
+        currentModalType = 'SPECIAL';
+        currentKey = key;
+        const item = appData.specialCard.items[key];
+
+        document.getElementById('modal-title').textContent = key;
+        document.getElementById('modal-amount').textContent = "Tổng tiêu: " + formatMoney(item.total);
+
+        const btnUndo = document.querySelector('.btn-undo');
+        const btnDelete = document.querySelector('.btn-delete');
+
+        // Góc trái: Hoàn tác
+        btnUndo.textContent = "⟲ Hoàn tác (Mới nhất)";
+        btnUndo.onclick = handleUndo;
+
+        // Góc phải: Xóa
+        btnDelete.textContent = "🗑 Xóa Mục";
+        btnDelete.onclick = handleDelete;
+
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('modal-overlay').style.display = 'none';
+        currentModalType = '';
+        currentKey = null;
+    }
+
+    // --- XỬ LÝ NÚT BẤM TRONG MODAL ---
+    
+    function handleUndo() {
+        if (!currentKey) return;
+
+        if (currentModalType === 'MAIN') {
+            // Logic Hoàn tác Card Chính
+            const item = appData.expenses[currentKey];
+            if (item.history.length === 0) return alert("Không còn gì để hoàn tác!");
+
+            const lastAmount = item.history.pop();
+            item.total -= lastAmount;
+            appData.balance += lastAmount; // Hoàn tiền về túi
+
+            if (item.total === 0 && item.history.length === 0) {
+                delete appData.expenses[currentKey];
+                closeModal();
+            } else {
+                document.getElementById('modal-amount').textContent = "Tổng tiêu: " + formatMoney(item.total);
+            }
+        } 
+        else if (currentModalType === 'SPECIAL') {
+            // Logic Hoàn tác Card Đặc Biệt
+            const item = appData.specialCard.items[currentKey];
+            if (item.history.length === 0) return alert("Không còn gì để hoàn tác!");
+
+            const lastAmount = item.history.pop();
+            item.total -= lastAmount;
+            appData.specialCard.current += lastAmount; // Hoàn tiền về ngân sách kế hoạch
+
+            if (item.total === 0 && item.history.length === 0) {
+                delete appData.specialCard.items[currentKey];
+                closeModal();
+            } else {
+                document.getElementById('modal-amount').textContent = "Tổng tiêu: " + formatMoney(item.total);
+            }
+        }
+        saveData();
+        renderAll();
+    }
+
+    function handleDelete() {
+        if (!currentKey) return;
+
+        if (currentModalType === 'MAIN') {
+            if (!confirm(`Xóa mục "${currentKey}"? Tiền sẽ KHÔNG được hoàn lại.`)) return;
+            delete appData.expenses[currentKey];
+        } 
+        else if (currentModalType === 'SPECIAL') {
+            if (!confirm(`Xóa mục "${currentKey}"? Tiền sẽ KHÔNG được hoàn lại vào ngân sách.`)) return;
+            delete appData.specialCard.items[currentKey];
+        }
+
+        saveData();
+        renderAll();
+        closeModal();
+    }
+
+
+    // --- LOGIC CARD ĐẶC BIỆT (NHẬP LIỆU) ---
+    function updateSpecialBudget() {
+        const val = parseInt(document.getElementById('special-budget-input').value);
+        if (!isNaN(val)) {
+            // Logic: Đổi ngân sách tổng -> Reset lại current = budget mới (Thiên yêu cầu set lại mốc)
+            appData.specialCard.budget = val;
+            appData.specialCard.current = val;
+            appData.specialCard.items = {}; // Reset items vì budget mới
+            saveData();
+            renderAll();
+        }
+    }
+
+    function spendSpecial() {
+        const inputAmount = document.getElementById('special-spend-amount');
+        const inputReason = document.getElementById('special-spend-reason');
+        
+        const amount = parseInt(inputAmount.value);
+        const reason = inputReason.value.trim() || "Chi tiêu khác";
+
+        if (isNaN(amount) || amount <= 0) return alert("Nhập số tiền hợp lệ");
+        if (amount > appData.specialCard.current) return alert("Không đủ ngân sách kế hoạch!");
+
+        // Trừ tiền
+        appData.specialCard.current -= amount;
+        
+        // Thêm vào Items (Gộp nhóm)
+        if (!appData.specialCard.items[reason]) {
+            appData.specialCard.items[reason] = { total: 0, history: [] };
+        }
+        appData.specialCard.items[reason].total += amount;
+        appData.specialCard.items[reason].history.push(amount);
+
+        // Clear input
+        inputAmount.value = '';
+        inputReason.value = '';
+        saveData();
+        renderAll();
+    }
+
+    // --- MAIN ---
+    window.onload = loadData;
+
+  </script>
+</body>
+</html>
